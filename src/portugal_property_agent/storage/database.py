@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS properties (
     last_price REAL,
     price_change_pct REAL,
     opportunity_score REAL DEFAULT 0,
+    justification TEXT,
     dedup_hash TEXT,
     UNIQUE(external_id, source)
 );
@@ -156,7 +157,7 @@ class Database:
                 UPDATE properties SET
                     url = ?, title = ?, price = ?, price_per_m2 = ?,
                     last_seen = ?, last_price = ?, price_change_pct = ?,
-                    opportunity_score = ?
+                    opportunity_score = ?, justification = ?
                 WHERE id = ?
                 """,
                 (
@@ -168,6 +169,7 @@ class Database:
                     old_price,
                     price_change_pct,
                     prop.opportunity_score,
+                    prop.justification,
                     property_id,
                 ),
             )
@@ -188,8 +190,8 @@ class Database:
                     area_m2, bedrooms, bathrooms, floor,
                     has_garage, has_garden, has_pool, has_terrace,
                     energy_rating, description, features, images,
-                    opportunity_score, dedup_hash
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    opportunity_score, justification, dedup_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     prop.external_id,
@@ -218,6 +220,7 @@ class Database:
                     features_json,
                     images_json,
                     prop.opportunity_score,
+                    prop.justification,
                     dedup_hash,
                 ),
             )
@@ -439,4 +442,5 @@ class Database:
             last_price=row["last_price"],
             price_change_pct=row["price_change_pct"],
             opportunity_score=row["opportunity_score"] or 0,
+            justification=row["justification"],
         )

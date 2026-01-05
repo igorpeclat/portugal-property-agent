@@ -11,7 +11,7 @@ from jinja2 import Template
 
 from portugal_property_agent.config import Settings, get_settings
 from portugal_property_agent.models import ListingType, OpportunityReport, Property
-from portugal_property_agent.utils.scoring import OpportunityScorer
+from portugal_property_agent.utils.scoring import OpportunityScorer, LLMOpportunityScorer
 
 logger = logging.getLogger(__name__)
 
@@ -141,6 +141,11 @@ EMAIL_TEMPLATE = """
                                                 </td>
                                             </tr>
                                         </table>
+                                        {% if prop.justification %}
+                                        <p style="font-size: 13px; color: #5a67d8; margin: 8px 0;">
+                                            <em>"{{ prop.justification }}"</em>
+                                        </p>
+                                        {% endif %}
                                         <div style="font-size: 16px; font-weight: 600; color: #2d3748; margin: 10px 0 6px 0;">{{ prop.title[:60] }}{% if prop.title|length > 60 %}...{% endif %}</div>
                                         <div style="font-size: 13px; color: #718096; margin-bottom: 12px;">📍 {{ prop.municipality }}, {{ prop.district }}</div>
                                         <div style="margin-bottom: 12px;">
@@ -198,6 +203,11 @@ EMAIL_TEMPLATE = """
                                                 </td>
                                             </tr>
                                         </table>
+                                        {% if prop.justification %}
+                                        <p style="font-size: 13px; color: #5a67d8; margin: 8px 0;">
+                                            <em>"{{ prop.justification }}"</em>
+                                        </p>
+                                        {% endif %}
                                         <div style="font-size: 16px; font-weight: 600; color: #2d3748; margin: 10px 0 6px 0;">{{ prop.title[:60] }}{% if prop.title|length > 60 %}...{% endif %}</div>
                                         <div style="font-size: 13px; color: #718096; margin-bottom: 12px;">📍 {{ prop.municipality }}, {{ prop.district }}</div>
                                         <div style="margin-bottom: 12px;">
@@ -423,7 +433,8 @@ class EmailNotifier:
             "has_terrace": prop.has_terrace,
             "has_pool": prop.has_pool,
             "score": int(prop.opportunity_score),
-            "category": self.scorer.categorize(prop.opportunity_score),
+            "category": OpportunityScorer.categorize(prop.opportunity_score),
+            "justification": prop.justification,
             "url": prop.url,
         }
 

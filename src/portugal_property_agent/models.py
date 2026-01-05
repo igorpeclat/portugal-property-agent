@@ -69,12 +69,8 @@ class Property(BaseModel):
 
     # Scoring
     opportunity_score: float = 0.0
-
-    @computed_field
-    @property
-    def is_good_deal(self) -> bool:
-        """Check if property is considered a good deal (score > 50)."""
-        return self.opportunity_score > 50
+    is_good_deal: bool = False
+    justification: Optional[str] = None
 
     def compute_dedup_hash(self) -> str:
         """Compute hash for deduplication across sources."""

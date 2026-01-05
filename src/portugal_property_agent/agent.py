@@ -21,7 +21,7 @@ from portugal_property_agent.scrapers import (
     PLAYWRIGHT_AVAILABLE,
 )
 from portugal_property_agent.storage import Database
-from portugal_property_agent.utils import OpportunityScorer
+from portugal_property_agent.utils import OpportunityScorer, LLMOpportunityScorer
 from portugal_property_agent.utils.filters import PropertyFilter
 
 logger = logging.getLogger(__name__)
@@ -66,7 +66,13 @@ class PropertyAgent:
 
         # Initialize components
         self.db = Database(self.settings)
-        self.scorer = OpportunityScorer()
+        # Initialize scorer based on configuration
+        if self.settings.scoring_method == "llm":
+            self.scorer = LLMOpportunityScorer(self.settings)
+            logger.info("Using LLM-based opportunity scorer.")
+        else:
+            self.scorer = OpportunityScorer()
+            logger.info("Using rule-based opportunity scorer.")
         self.property_filter = PropertyFilter()  # Filters out bad properties
 
         # Notifiers
@@ -129,8 +135,8 @@ class PropertyAgent:
             criteria = SearchCriteria(
                 locations=locations,
                 listing_type=ListingType.BUY,
-                min_bedrooms=self.settings.min_bedrooms,
-                max_bedrooms=self.settings.max_bedrooms,
+                min_bedrooms=3,
+                max_bedrooms=3,
                 min_price=self.settings.min_price,
                 max_price=self.settings.max_price_buy,
                 min_area_m2=self.settings.min_area_m2,
@@ -145,7 +151,13 @@ class PropertyAgent:
         # Process each property
         for prop in all_properties:
             # Score the property
-            prop.opportunity_score = self.scorer.score(prop)
+            if self.settings.scoring_method == "llm":
+                score, justification = await self.scorer.score(prop)
+                prop.opportunity_score = score
+                prop.justification = justification
+            else:
+                prop.opportunity_score = self.scorer.score(prop)
+                prop.justification = None
 
             # Save to database
             property_id, is_new, price_change = await self.db.upsert_property(prop)

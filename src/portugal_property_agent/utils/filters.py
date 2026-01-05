@@ -342,6 +342,10 @@ class PropertyFilter:
         Returns:
             (passes, reason) - passes is True if OK, reason explains rejection
         """
+        # 0. Price must be valid
+        if prop.price is None or prop.price <= 100:
+            return False, "Invalid price (<= 100)"
+
         # 1. Minimum bedrooms (T2+)
         if prop.bedrooms is not None and prop.bedrooms < self.criteria.min_bedrooms:
             return False, f"T{prop.bedrooms} < T{self.criteria.min_bedrooms} required"
