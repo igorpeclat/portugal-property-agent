@@ -1,0 +1,1770 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portugal Property Report - January 04, 2026 at 21:26</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary: #764ba2;
+            --success: #48bb78;
+            --warning: #ecc94b;
+            --danger: #f56565;
+            --hot: #ff6b6b;
+            --rent-color: #38b2ac;
+            --buy-color: #9f7aea;
+            --text: #2d3748;
+            --text-light: #718096;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .header .date {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--primary);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.rent {
+            border-top-color: var(--rent-color);
+        }
+        
+        .stat-card.buy {
+            border-top-color: var(--buy-color);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-card.rent .stat-number { color: var(--rent-color); }
+        .stat-card.buy .stat-number { color: var(--buy-color); }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        /* Section Headers */
+        .section {
+            margin: 40px 0;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--border);
+        }
+        
+        .section-header.rent {
+            border-bottom-color: var(--rent-color);
+        }
+        
+        .section-header.buy {
+            border-bottom-color: var(--buy-color);
+        }
+        
+        .section-header h2 {
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        
+        .section-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .section-badge.rent {
+            background: var(--rent-color);
+            color: white;
+        }
+        
+        .section-badge.buy {
+            background: var(--buy-color);
+            color: white;
+        }
+        
+        /* Property Cards */
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .property-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .property-card.hot {
+            border: 2px solid var(--hot);
+            background: linear-gradient(to bottom, #fff5f5 0%, var(--card-bg) 100%);
+        }
+        
+        .property-card.great {
+            border: 2px solid var(--warning);
+            background: linear-gradient(to bottom, #fffef5 0%, var(--card-bg) 100%);
+        }
+        
+        .property-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            color: rgba(255,255,255,0.5);
+            position: relative;
+        }
+        
+        .property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .listing-type-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .listing-type-badge.rent {
+            background: var(--rent-color);
+            color: white;
+        }
+        
+        .listing-type-badge.buy {
+            background: var(--buy-color);
+            color: white;
+        }
+        
+        .property-content {
+            padding: 20px;
+        }
+        
+        .property-title {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .property-location {
+            color: var(--text-light);
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .property-price {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 15px;
+        }
+        
+        .property-price.rent::after {
+            content: '/month';
+            font-size: 0.5em;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-left: 5px;
+        }
+        
+        .property-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            background: var(--bg);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .property-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-tag {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+        
+        .bonus-tag {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        /* Score Badge */
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        
+        .score-badge.hot {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+        
+        .score-badge.great {
+            background: linear-gradient(135deg, #ffd93d 0%, #f0c800 100%);
+            color: #333;
+        }
+        
+        .score-badge.good {
+            background: linear-gradient(135deg, #74b9ff 0%, #5dade2 100%);
+            color: white;
+        }
+        
+        .score-badge.listed {
+            background: var(--bg);
+            color: var(--text-light);
+        }
+        
+        /* Price Drop */
+        .price-drop-info {
+            background: #fef5f5;
+            border-left: 4px solid var(--danger);
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+        
+        .price-drop-info .old-price {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+        
+        .price-drop-info .drop-pct {
+            color: var(--danger);
+            font-weight: 700;
+        }
+        
+        /* View Button */
+        .view-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+        
+        .empty-state .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+        }
+        
+        .footer .regions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .footer .region-tag {
+            background: var(--bg);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .property-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏠 Portugal Property Report</h1>
+            <p class="subtitle">Family-friendly opportunities across Portugal</p>
+            <div class="date">📅 January 04, 2026 at 21:26</div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">137</div>
+                <div class="stat-label">Properties Analyzed</div>
+            </div>
+            <div class="stat-card rent">
+                <div class="stat-number">20</div>
+                <div class="stat-label">Rentals Found</div>
+            </div>
+            <div class="stat-card buy">
+                <div class="stat-number">20</div>
+                <div class="stat-label">For Sale</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">9</div>
+                <div class="stat-label">🔥 Hot Deals</div>
+            </div>
+        </div>
+        
+        
+        
+        
+        <!-- RENT Section -->
+        <div class="section">
+            <div class="section-header rent">
+                <h2>🏘️ For Rent</h2>
+                <span class="section-badge rent">20 properties</span>
+            </div>
+            <div class="property-grid">
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia Isolada T4 Duplex para comprar em Viana do Castelo, Vila Nova de Anha" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia Isolada T4 Duplex para comprar em Viana do Castelo, Vila Nova de Anha</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€355,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 400.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (83/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-isolada-t4-viana-do-castelo-vila-nova-de-anha-b80142b2-73b5-11f0-8add-060000000054.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="https://media.casasapo.pt/Z360x270/OAYES/S5/C5715/P27645432/Tphoto/IDf8d5a501-0000-0500-0000-000016733e55.jpg.webp" alt="Ver Moradia T4 Duplex para comprar em Viana do Castelo, Vila Nova de Anha" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T4 Duplex para comprar em Viana do Castelo, Vila Nova de Anha</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€355,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 461.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (83/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t4-viana-do-castelo-vila-nova-de-anha-ef9909dc-7205-11f0-9e61-060000000056.html?g3pid=1057788" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T5 para comprar em Viana do Castelo, Vila Franca" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T5 para comprar em Viana do Castelo, Vila Franca</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€585,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 433.0 m²</div>
+                            <div class="detail-item">🛏️ T5</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (73/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t5-viana-do-castelo-vila-franca-ef7adade-9c62-11ef-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Viana do Castelo, Afife" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Viana do Castelo, Afife</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€650,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 479.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (71/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-viana-do-castelo-afife-5427a532-afd6-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T3 para comprar em Barcelos, Arcozelo" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T3 para comprar em Barcelos, Arcozelo</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price rent">€12,345</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 129.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (70/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-apartamento-t3-barcelos-arcozelo-0e371bff-3129-42bb-a5be-0e10626dd8cb.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Duplex T3 para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Centro Histórico" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Duplex T3 para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Centro Histórico</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€385,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 239.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (69/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-duplex-t3-viana-do-castelo-santa-maria-maior-e-monserrate-e-meadela-centro-historico-2f5e04a5-11f6-4bc6-b779-bc0f62bcb5ce.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia Geminada T3 para comprar em Viana do Castelo, Mazarefes e Vila Fria" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia Geminada T3 para comprar em Viana do Castelo, Mazarefes e Vila Fria</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€330,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 200.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (69/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-geminada-t3-viana-do-castelo-mazarefes-e-vila-fria-1b59d624-5e93-4e68-ac2b-dbcc2908c478.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T3 para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T3 para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€320,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 168.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (69/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-apartamento-t3-viana-do-castelo-santa-maria-maior-e-monserrate-e-meadela-baf09064-d26f-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia em Banda T3 Triplex para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Meadela" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia em Banda T3 Triplex para comprar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Meadela</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€415,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 273.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (69/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-em-banda-t3-viana-do-castelo-santa-maria-maior-e-monserrate-e-meadela-meadela-bae155a9-6e38-11f0-9e61-060000000056.html?g3pid=1057631" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Viana do Castelo, Darque" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Viana do Castelo, Darque</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€210,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 140.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (68/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-viana-do-castelo-darque-f178f577-e54a-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Quarto T4 para alugar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Meadela" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Quarto T4 para alugar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela, Meadela</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€300</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 200.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (68/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-quarto-t4-viana-do-castelo-santa-maria-maior-e-monserrate-e-meadela-meadela-65d09b7b-21e6-4670-b27f-0368cfa75891.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Barcelos, Gamil e Midões" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Barcelos, Gamil e Midões</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price rent">€379,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 360.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (66/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-barcelos-gamil-e-midoes-07d236ca-c06e-43e3-ade8-cdcf4fe6541b.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar, União das freguesias de Vila Real" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar, União das freguesias de Vila Real</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price rent">€35,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 144.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (63/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-uniao-das-freguesias-de-vila-real-a21d7c11-2a7c-11ed-a521-060000000056.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Garagem para alugar, Barcelos, V.Boa, V.Frescainha, Vila Frescainha (São Pedro)" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Garagem para alugar, Barcelos, V.Boa, V.Frescainha, Vila Frescainha (São Pedro)</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price rent">€70</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 17.0 m²</div>
+                            
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            <span class="feature-tag">🚗 Garage</span>
+                            
+                            
+                            <span class="feature-tag bonus-tag">✨ Parking</span>
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (63/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-garagem-barcelos-v-boa-v-frescainha-vila-frescainha-(sao-pedro)-aec5d811-255f-4d80-abbb-580284b8fcc2.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Viana do Castelo, Torre e Vila Mou" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Viana do Castelo, Torre e Vila Mou</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€410,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 186.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (62/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-viana-do-castelo-torre-e-vila-mou-7230b8c3-5d9d-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Quarto T1 para alugar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Quarto T1 para alugar em Viana do Castelo, Santa Maria Maior e Monserrate e Meadela</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price rent">€400</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 120.0 m²</div>
+                            <div class="detail-item">🛏️ T1</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (59/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-quarto-t1-viana-do-castelo-santa-maria-maior-e-monserrate-e-meadela-9fd7ca3b-1077-4d86-b8e1-4aa843a23506.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T3 para alugar, União das freguesias de Vila Real" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T3 para alugar, União das freguesias de Vila Real</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price rent">€300</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 135.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (58/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-apartamento-t3-uniao-das-freguesias-de-vila-real-56397277-0af5-11ea-9de6-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T2 para comprar em Vila Real, Abaças" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T2 para comprar em Vila Real, Abaças</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price rent">€12,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 68.0 m²</div>
+                            <div class="detail-item">🛏️ T2</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (56/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t2-vila-real-abacas-f21ae832-83a0-11ef-9e61-060000000056.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Quarto T2 para alugar, União das freguesias de Vila Real, Teatro Vila Real" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Quarto T2 para alugar, União das freguesias de Vila Real, Teatro Vila Real</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price rent">€200</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 150.0 m²</div>
+                            <div class="detail-item">🛏️ T2</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (56/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-quarto-t2-uniao-das-freguesias-de-vila-real-teatro-vila-real-7cc7c63d-764d-4099-b4c2-47d8eae9aaf6.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="https://media.casasapo.pt/Z360x270/OAYES/S6/C1043924/P200368395/Tphoto/ID6066a6e8-8e15-4045-be90-e9df0f5c979e.jpg.webp" alt="Ver Quarto T3 para alugar em Vila Real, Arroios" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge rent">RENT</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Quarto T3 para alugar em Vila Real, Arroios</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price rent">€200</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 80.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (56/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/alugar-quarto-t3-vila-real-arroios-d7287455-d79c-40f8-82fc-c30c47727cdb.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        
+        <!-- BUY Section -->
+        <div class="section">
+            <div class="section-header buy">
+                <h2>🏡 For Sale</h2>
+                <span class="section-badge buy">20 properties</span>
+            </div>
+            <div class="property-grid">
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Viana do Castelo, Vila Nova de Anha" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Viana do Castelo, Vila Nova de Anha</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price">€450,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 376.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €1,197/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (81/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-viana-do-castelo-vila-nova-de-anha-fef85264-e859-41b0-88bd-bf26b178e207.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T5 para comprar em Viana do Castelo, Perre" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T5 para comprar em Viana do Castelo, Perre</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price">€325,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 274.0 m²</div>
+                            <div class="detail-item">🛏️ T5</div>
+                            
+                            <div class="detail-item">💶 €1,186/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (73/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t5-viana-do-castelo-perre-cf91a6a2-7c40-11eb-921c-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T5 para comprar em Viana do Castelo, Areosa" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T5 para comprar em Viana do Castelo, Areosa</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price">€760,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 423.0 m²</div>
+                            <div class="detail-item">🛏️ T5</div>
+                            
+                            <div class="detail-item">💶 €1,797/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (71/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t5-viana-do-castelo-areosa-f66c3c4e-fbe9-11ef-9e0e-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card hot">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T3 para comprar em Viana do Castelo, Darque" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T3 para comprar em Viana do Castelo, Darque</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price">€220,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 171.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €1,287/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge hot">
+                            🔥 HOT DEAL (71/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-apartamento-t3-viana-do-castelo-darque-bb4af4e1-b55e-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Vila Real, Campeã" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Vila Real, Campeã</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price">€160,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 399.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €401/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (64/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-vila-real-campea-9f579d52-74ac-11f0-8359-060000000051.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T2 para comprar em Vila Real, Torgueda" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T2 para comprar em Vila Real, Torgueda</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price">€19,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 141.0 m²</div>
+                            <div class="detail-item">🛏️ T2</div>
+                            
+                            <div class="detail-item">💶 €135/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (60/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t2-vila-real-torgueda-7a9cbd36-d401-11f0-9e61-060000000056.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T4 para comprar em Vila Real, Folhadela" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T4 para comprar em Vila Real, Folhadela</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price">€495,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 481.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €1,029/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (51/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t4-vila-real-folhadela-9d3e9870-f567-11ef-8359-060000000051.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card great">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T4 Duplex para comprar em Barcelos, Alheira e Igreja Nova" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T4 Duplex para comprar em Barcelos, Alheira e Igreja Nova</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€277,500</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 149.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €1,862/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge great">
+                            ⭐ Great Opportunity (50/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t4-barcelos-alheira-e-igreja-nova-588e9f3d-fffe-11ef-9e0e-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T4 Duplex para comprar em Barcelos, Alheira e Igreja Nova" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T4 Duplex para comprar em Barcelos, Alheira e Igreja Nova</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€350,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 149.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €2,349/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (48/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t4-barcelos-alheira-e-igreja-nova-b343f43b-fffd-11ef-9e0e-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T5 Triplex para comprar em Vila Real, Nogueira e Ermida" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T5 Triplex para comprar em Vila Real, Nogueira e Ermida</div>
+                        <div class="property-location">📍 Vila Real, Vila Real</div>
+                        <div class="property-price">€240,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 198.0 m²</div>
+                            <div class="detail-item">🛏️ T5</div>
+                            
+                            <div class="detail-item">💶 €1,212/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (41/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t5-vila-real-nogueira-e-ermida-c9d9fef5-9d14-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Barcelos, Tamel (São Veríssimo)" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Barcelos, Tamel (São Veríssimo)</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€450,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 240.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €1,875/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (39/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-barcelos-tamel-(sao-verissimo)-32fbdb71-a9a1-11f0-8359-060000000051.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T4 para comprar em Barcelos, Arcozelo" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T4 para comprar em Barcelos, Arcozelo</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€325,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 138.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €2,355/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (38/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-apartamento-t4-barcelos-arcozelo-577dd247-524f-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T4 para comprar em Barcelos, Abade de Neiva" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T4 para comprar em Barcelos, Abade de Neiva</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€730,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 216.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €3,380/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (38/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t4-barcelos-abade-de-neiva-85775118-668d-11ef-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia Geminada T3 para comprar em Barcelos, Tamel (São Veríssimo)" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia Geminada T3 para comprar em Barcelos, Tamel (São Veríssimo)</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€335,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 153.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,190/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (37/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-geminada-t3-barcelos-tamel-(sao-verissimo)-433c6681-87c0-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Apartamento T3 para comprar em Barcelos, Airó" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Apartamento T3 para comprar em Barcelos, Airó</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€298,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 130.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,292/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (36/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-apartamento-t3-barcelos-airo-1e365b83-d26f-11ef-8359-060000000051.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia Isolada T3 para comprar em Barcelos, Moure" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia Isolada T3 para comprar em Barcelos, Moure</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€335,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 140.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,393/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (36/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-isolada-t3-barcelos-moure-b5f5502d-7772-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Andar de Moradia T4 para comprar em Barcelos, Alvelos" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Andar de Moradia T4 para comprar em Barcelos, Alvelos</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€245,000,260,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 107.0 m²</div>
+                            <div class="detail-item">🛏️ T4</div>
+                            
+                            <div class="detail-item">💶 €2,289,722,056/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (36/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-andar-de-moradia-t4-barcelos-alvelos-9525e917-0ad1-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Barcelos, Perelhal" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Barcelos, Perelhal</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€478,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 179.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,670/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (36/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-barcelos-perelhal-94f01b2c-cc26-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia T3 para comprar em Viana do Castelo, Areosa" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia T3 para comprar em Viana do Castelo, Areosa</div>
+                        <div class="property-location">📍 Viana do Castelo, Viana do Castelo</div>
+                        <div class="property-price">€359,550,390,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 141.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,550,002,766/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (35/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-t3-viana-do-castelo-areosa-14dc2899-82a0-11f0-b3d3-060000000057.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+                <div class="property-card ">
+                    <div class="property-image">
+                        
+                        <img src="data:image/gif;base64" alt="Ver Moradia Geminada T3 para comprar em Barcelos, Perelhal" onerror="this.style.display='none'">
+                        
+                        🏠
+                        <span class="listing-type-badge buy">BUY</span>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-title">Ver Moradia Geminada T3 para comprar em Barcelos, Perelhal</div>
+                        <div class="property-location">📍 Barcelos, Braga</div>
+                        <div class="property-price">€399,000</div>
+                        <div class="property-details">
+                            <div class="detail-item">📐 144.0 m²</div>
+                            <div class="detail-item">🛏️ T3</div>
+                            
+                            <div class="detail-item">💶 €2,771/m²</div>
+                        </div>
+                        <div class="property-features">
+                            
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="score-badge good">
+                            👍 Good Option (35/100)
+                        </span>
+                        <a href="https://casa.sapo.pt/comprar-moradia-geminada-t3-barcelos-perelhal-ab88bec8-cc26-11f0-a463-060000000052.html" class="view-btn" target="_blank">View →</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Portugal Property Agent</strong> - Automated Real Estate Monitoring</p>
+            <p>Family-friendly areas across Portugal</p>
+            <div class="regions">
+                <span class="region-tag">🏔️ North (Viana, Braga, Vila Real)</span>
+                <span class="region-tag">🏖️ Silver Coast (Leiria, Coimbra)</span>
+                <span class="region-tag">🌊 Lisbon Area (Setúbal)</span>
+                <span class="region-tag">🌻 Alentejo (Évora, Beja)</span>
+                <span class="region-tag">☀️ Algarve (Loulé, Silves, Tavira)</span>
+                <span class="region-tag">🏝️ Madeira (Funchal)</span>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.85em;">
+                Max Rent: €800/month | Max Buy: €300,000 | Min: T2+ with elevator
+            </p>
+        </div>
+    </div>
+</body>
+</html>
