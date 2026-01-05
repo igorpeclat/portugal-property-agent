@@ -151,13 +151,9 @@ class PropertyAgent:
         # Process each property
         for prop in all_properties:
             # Score the property
-            if self.settings.scoring_method == "llm":
-                score, justification = await self.scorer.score(prop)
-                prop.opportunity_score = score
-                prop.justification = justification
-            else:
-                prop.opportunity_score = self.scorer.score(prop)
-                prop.justification = None
+            score, justification = await self.scorer.score(prop)
+            prop.opportunity_score = score
+            prop.justification = justification
 
             # Save to database
             property_id, is_new, price_change = await self.db.upsert_property(prop)

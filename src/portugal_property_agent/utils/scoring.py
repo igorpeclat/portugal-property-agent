@@ -32,20 +32,20 @@ class OpportunityScorer:
         self.locations = TARGET_LOCATIONS
         self.filter = PropertyFilter(filter_criteria or FilterCriteria())
 
-    def score(self, prop: Property) -> float:
+    async def score(self, prop: Property) -> tuple[float, Optional[str]]:
         """
         Calculate opportunity score for a property.
         
         Properties that fail mandatory filters get score = 0.
         
         Returns:
-            Score from 0-100, higher is better
+            (Score from 0-100, justification)
         """
         # First check mandatory filters - if fails, score is 0
         passes, rejection_reason = self.filter.passes_mandatory(prop)
         if not passes:
             logger.debug(f"Property rejected: {rejection_reason} - {prop.title[:50]}")
-            return 0.0
+            return 0.0, rejection_reason
         
         score = 0.0
 
@@ -68,7 +68,7 @@ class OpportunityScorer:
         bonus, bonus_reasons = self.filter.get_optional_score_bonus(prop)
         score += bonus
 
-        return min(100, max(0, score))
+        return min(100, max(0, score)), None
     
     def score_with_details(self, prop: Property) -> tuple[float, dict]:
         """
