@@ -68,6 +68,20 @@ class Settings(BaseSettings):
     max_price_buy: int = Field(default=300000, description="Maximum buy price (EUR)")
     min_area_m2: int = Field(default=70, description="Minimum area in m²")
 
+    # Scoring Configuration
+    scoring_method: Literal["rules", "llm"] = Field(
+        default="rules",
+        description="Scoring method to use: 'rules' or 'llm'",
+    )
+    ollama_model: str = Field(
+        default="llama2",
+        description="Ollama model to use for scoring",
+    )
+    ollama_api_url: str = Field(
+        default="http://localhost:11434",
+        description="Ollama API URL",
+    )
+
     @property
     def email_recipients_list(self) -> list[str]:
         """Parse email recipients into a list."""

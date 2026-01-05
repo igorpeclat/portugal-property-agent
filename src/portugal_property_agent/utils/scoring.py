@@ -3,9 +3,11 @@
 import logging
 from typing import Optional
 
-from portugal_property_agent.config import TARGET_LOCATIONS
+from portugal_property_agent.config import TARGET_LOCATIONS, Settings
 from portugal_property_agent.models import ListingType, Property
 from portugal_property_agent.utils.filters import FilterCriteria, PropertyFilter
+from portugal_property_agent.llm.ollama import OllamaClient
+
 
 logger = logging.getLogger(__name__)
 
@@ -257,7 +259,8 @@ class OpportunityScorer:
 
         return None
 
-    def categorize(self, score: float) -> str:
+    @staticmethod
+    def categorize(score: float) -> str:
         """Categorize opportunity score."""
         if score >= 70:
             return "🔥 HOT DEAL"
@@ -269,3 +272,32 @@ class OpportunityScorer:
             return "📋 Worth Checking"
         else:
             return "📝 Listed"
+
+class LLMOpportunityScorer(OpportunityScorer):
+    """
+    Score properties using a local LLM.
+    """
+
+    def __init__(self, settings: Settings, filter_criteria: FilterCriteria | None = None) -> None:
+        """Initialize scorer with market data and filter criteria."""
+        super().__init__(filter_criteria)
+        self.ollama_client = OllamaClient(settings)
+
+    async def score(self, prop: Property) -> tuple[float, str]:
+        """
+        Calculate opportunity score for a property using an LLM.
+        
+        Properties that fail mandatory filters get score = 0.
+        
+        Returns:
+            (Score from 0-100, justification)
+        """
+        # First check mandatory filters - if fails, score is 0
+        passes, rejection_reason = self.filter.passes_mandatory(prop)
+        if not passes:
+            logger.debug(f"Property rejected: {rejection_reason} - {prop.title[:50]}")
+            return 0.0, "Rejected by mandatory filters."
+        
+        score, justification = await self.ollama_client.generate_score(prop)
+        
+        return score, justification
