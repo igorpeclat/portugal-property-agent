@@ -52,6 +52,32 @@ EMAIL_TEMPLATE = """
                         </td>
                     </tr>
                     
+                    {% if locations_searched or providers_used %}
+                    <!-- Search Filters Info -->
+                    <tr>
+                        <td style="background: #edf2f7; padding: 15px 20px; border-bottom: 1px solid #e2e8f0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                {% if locations_searched %}
+                                <tr>
+                                    <td style="padding-bottom: {% if providers_used %}8px{% else %}0{% endif %};">
+                                        <span style="font-size: 12px; color: #718096; font-weight: 600;">📍 LOCATIONS:</span>
+                                        <span style="font-size: 13px; color: #4a5568; margin-left: 8px;">{{ locations_searched | join(', ') | title }}</span>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% if providers_used %}
+                                <tr>
+                                    <td>
+                                        <span style="font-size: 12px; color: #718096; font-weight: 600;">🔍 SOURCES:</span>
+                                        <span style="font-size: 13px; color: #4a5568; margin-left: 8px;">{{ providers_used | join(', ') }}</span>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    
                     <!-- Stats Bar -->
                     <tr>
                         <td style="background: white; padding: 25px 20px; border-bottom: 1px solid #e2e8f0;">
@@ -295,8 +321,8 @@ class EmailNotifier:
             await self._send_email(subject, html)
             logger.info(f"Sent email alert for property {prop.external_id}")
             return True
-        except Exception as e:
-            logger.error(f"Failed to send email alert: {e}")
+        except Exception:
+            logger.exception("Failed to send email alert")
             return False
 
     async def send_daily_report(self, report: OpportunityReport) -> bool:
@@ -361,13 +387,15 @@ class EmailNotifier:
                 rent_properties=rent_properties,
                 buy_properties=buy_properties,
                 price_drops=price_drops,
+                locations_searched=report.locations_searched,
+                providers_used=report.providers_used,
             )
 
             await self._send_email(subject, html)
             logger.info("Sent email daily report")
             return True
-        except Exception as e:
-            logger.error(f"Failed to send email report: {e}")
+        except Exception:
+            logger.exception("Failed to send email report")
             return False
 
     async def _send_email(self, subject: str, html_content: str) -> None:
@@ -471,4 +499,6 @@ class EmailNotifier:
             rent_properties=rent_properties,
             buy_properties=buy_properties,
             price_drops=price_drops,
+            locations_searched=[],
+            providers_used=[],
         )

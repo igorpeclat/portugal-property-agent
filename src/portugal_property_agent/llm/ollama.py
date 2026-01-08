@@ -9,7 +9,10 @@ class OllamaClient:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.client = httpx.AsyncClient(base_url=self.settings.ollama_api_url)
+        self.client = httpx.AsyncClient(
+            base_url=self.settings.ollama_api_url,
+            timeout=120.0
+        )
 
     async def generate_score(self, property: Property) -> tuple[float, str]:
         """

@@ -1,5 +1,6 @@
 """Telegram notification service."""
 
+import html
 import logging
 from typing import Optional
 
@@ -11,6 +12,13 @@ from portugal_property_agent.models import OpportunityReport, Property
 from portugal_property_agent.utils.scoring import OpportunityScorer
 
 logger = logging.getLogger(__name__)
+
+
+def _esc(text: str | None) -> str:
+    """Escape HTML special characters in user-provided text."""
+    if text is None:
+        return ""
+    return html.escape(str(text))
 
 
 class TelegramNotifier:
@@ -56,8 +64,8 @@ class TelegramNotifier:
             )
             logger.info(f"Sent Telegram alert for property {prop.external_id}")
             return True
-        except Exception as e:
-            logger.error(f"Failed to send Telegram alert: {e}")
+        except Exception:
+            logger.exception("Failed to send Telegram alert")
             return False
 
     async def send_daily_report(self, report: OpportunityReport) -> bool:
@@ -72,15 +80,14 @@ class TelegramNotifier:
             )
             logger.info("Sent Telegram daily report")
             return True
-        except Exception as e:
-            logger.error(f"Failed to send Telegram report: {e}")
+        except Exception:
+            logger.exception("Failed to send Telegram report")
             return False
 
     def _format_property_message(self, prop: Property, alert_type: str) -> str:
         """Format property into Telegram message."""
         category = self.scorer.categorize(prop.opportunity_score)
 
-        # Alert type emoji
         if alert_type == "price_drop":
             header = "📉 <b>PRICE DROP!</b>"
             price_info = f"was €{prop.last_price:,.0f}" if prop.last_price else ""
@@ -93,12 +100,11 @@ class TelegramNotifier:
             header = "🏠 <b>New Listing</b>"
             price_info = ""
 
-        # Build message
         lines = [
             header,
             "",
-            f"<b>{prop.title}</b>",
-            f"📍 {prop.municipality}, {prop.district}",
+            f"<b>{_esc(prop.title)}</b>",
+            f"📍 {_esc(prop.municipality)}, {_esc(prop.district)}",
             "",
             f"💰 <b>€{prop.price:,.0f}</b>{'/' + 'month' if prop.listing_type.value == 'rent' else ''} {price_info}",
         ]
@@ -114,7 +120,6 @@ class TelegramNotifier:
                 beds += f" | 🚿 {prop.bathrooms} bathrooms"
             lines.append(beds)
 
-        # Features
         features = []
         if prop.has_garden:
             features.append("🌳 Garden")
@@ -129,12 +134,11 @@ class TelegramNotifier:
             lines.append("")
             lines.append(" | ".join(features))
 
-        # Score
         lines.extend([
             "",
-            f"📊 Score: {prop.opportunity_score:.0f}/100 - {category}",
+            f"📊 Score: {prop.opportunity_score:.0f}/100 - {_esc(category)}",
             "",
-            f"🔗 <a href=\"{prop.url}\">View on {prop.source.value.title()}</a>",
+            f"🔗 <a href=\"{_esc(prop.url)}\">View on {_esc(prop.source.value.title())}</a>",
         ])
 
         return "\n".join(lines)

@@ -59,8 +59,15 @@ async def load_real_properties():
 async def create_real_report():
     """Create report with real data."""
     from portugal_property_agent.models import OpportunityReport
+    from portugal_property_agent.utils.filters import PropertyFilter
     
     top_props, price_drops, new_listings, stats = await load_real_properties()
+    
+    # Apply filters to remove garages, offices, rooms, etc.
+    prop_filter = PropertyFilter()
+    top_props = prop_filter.filter_properties(top_props)
+    price_drops = prop_filter.filter_properties(price_drops)
+    new_listings = prop_filter.filter_properties(new_listings)
     
     return OpportunityReport(
         generated_at=datetime.now(),

@@ -1,0 +1,31 @@
+services:
+  scheduler:
+    build: .
+    container_name: property-agent-scheduler
+    command: property-agent schedule
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  bot:
+    build: .
+    container_name: property-agent-bot
+    command: property-agent bot
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+    depends_on:
+      - scheduler
+
+  backup:
+    build: .
+    container_name: property-agent-backup
+    command: /bin/sh -c "while true; do cp /app/data/properties.db /app/data/backups/properties_$$(date +%Y%m%d_%H%M%S).db && find /app/data/backups -name '*.db' -mtime +7 -delete && sleep 86400; done"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

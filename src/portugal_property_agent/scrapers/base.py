@@ -93,15 +93,15 @@ class BaseScraper(ABC):
                     prop = self.parse_result(item)
                     if prop:
                         properties.append(prop)
-                except Exception as e:
-                    logger.warning(f"Failed to parse item: {e}")
+                except Exception:
+                    logger.warning("Failed to parse item", exc_info=True)
                     continue
 
             logger.info(f"Parsed {len(properties)} valid properties from {self.source_name}")
             return properties
 
-        except Exception as e:
-            logger.error(f"Scraper error for {self.source_name}: {e}")
+        except Exception:
+            logger.exception(f"Scraper error for {self.source_name}")
             raise
 
     def _extract_features(self, item: dict[str, Any]) -> tuple[bool, bool, bool, bool]:

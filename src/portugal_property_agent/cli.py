@@ -487,5 +487,27 @@ def quick_scan(
     asyncio.run(run())
 
 
+@app.command("bot")
+def bot(
+    verbose: bool = typer.Option(False, "--verbose", "-v", help="Verbose output"),
+) -> None:
+    """Start the interactive Telegram bot."""
+    setup_logging(verbose)
+
+    console.print(Panel.fit(
+        "[bold blue]🤖 Portugal Property Agent - Telegram Bot[/bold blue]\n"
+        "Interactive bot with menus and natural language queries\n"
+        "Press Ctrl+C to stop",
+        border_style="blue",
+    ))
+
+    from portugal_property_agent.notifications.telegram_bot import run_telegram_bot
+
+    try:
+        asyncio.run(run_telegram_bot())
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Bot stopped[/yellow]")
+
+
 if __name__ == "__main__":
     app()

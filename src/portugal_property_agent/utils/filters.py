@@ -12,24 +12,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class FilterCriteria:
-    """
-    Filter criteria for properties.
-    
-    Mandatory (property excluded if not met):
-    - min_bedrooms: Minimum T (e.g., T2 = 2)
-    - require_elevator: Must have elevator
-    - exclude_empty_land: No terrenos/land plots
-    - exclude_auction: No auction/leilão properties (for buy)
-    - exclude_occupied: No occupied properties with tenants (for buy)
-    - exclude_bad_condition: No ruins, stone houses needing reconstruction
-    - exclude_room_only_rentals: No room-only rentals ("quarto")
-    
-    Optional (bonus scoring):
-    - prefer_parking: Prefers parking/garage
-    - prefer_recent: Prefers newer buildings (< max_age years)
-    - max_age: Maximum building age in years
-    """
-    # Mandatory filters
+    """Filter criteria for properties."""
     min_bedrooms: int = 2
     require_elevator: bool = True
     exclude_empty_land: bool = True
@@ -37,12 +20,13 @@ class FilterCriteria:
     exclude_occupied: bool = True
     exclude_bad_condition: bool = True
     exclude_room_only_rentals: bool = True
+    exclude_non_residential: bool = True
+    max_price_rent: int = 1000
+    max_price_buy: int = 300000
     
-    # Optional preferences (affect scoring)
-
     prefer_parking: bool = True
     prefer_recent: bool = True
-    max_age: int = 15  # Years
+    max_age: int = 15
 
 
 # Patterns to detect excluded properties
@@ -60,6 +44,26 @@ LAND_PATTERNS = [
     r"\bruina\b",
     r"\bpara construção\b",
     r"\bpara construcao\b",
+]
+
+# Non-residential property types to exclude
+NON_RESIDENTIAL_PATTERNS = [
+    r"\bgaragem\b",
+    r"\bgarage\b",
+    r"\bescritório\b",
+    r"\bescritorio\b",
+    r"\boffice\b",
+    r"\bloja\b",
+    r"\bshop\b",
+    r"\barmazém\b",
+    r"\barmazem\b",
+    r"\bwarehouse\b",
+    r"\barrecadação\b",
+    r"\barrecadacao\b",
+    r"\bstorage\b",
+    r"\bmobília\b",
+    r"\bmobilia\b",
+    r"\bfurniture\b",
 ]
 
 BAD_CONDITION_PATTERNS = [
@@ -125,19 +129,34 @@ BAD_CONDITION_PATTERNS = [
 ]
 
 ROOM_ONLY_RENTAL_PATTERNS = [
-    r"\barrenda-?se\s+quarto\b",
-    r"\baluga-?se\s+quarto\b",
-    r"\barrendamento\s+de\s+quarto\b",
-    r"\baluguer\s+de\s+quarto\b",
-    r"\bquarto\s+para\s+(?:arrendar|alugar)\b",
-    r"\bquarto\s+em\s+(?:apartamento|moradia|casa)\b",
+    # Titles starting with quarto/quartos
+    r"^quartos?\b",
+    # "arrenda-se quarto", "arrenda se quarto"
+    r"\barrenda-?\s*se\s+quartos?\b",
+    r"\baluga-?\s*se\s+quartos?\b",
+    # "arrendamento de quarto"
+    r"\barrendamento\s+de\s+quartos?\b",
+    r"\baluguer\s+de\s+quartos?\b",
+    # "quarto para arrendar", "quartos para alugar"
+    r"\bquartos?\s+para\s+(?:arrendar|alugar)\b",
+    # "arrendar quarto", "alugar quartos"
+    r"\b(?:arrendar|alugar|alugo|arrendo)\s+(?:o\s+)?quartos?\b",
+    # "quarto em apartamento"
+    r"\bquartos?\s+em\s+(?:apartamento|moradia|casa)\b",
+    # "quarto individual", "quarto de casal"
+    r"\bquartos?\s+(?:individual|solteiro|casal|duplo|de\s+casal)\b",
+    # English patterns
     r"\broom\s+for\s+rent\b",
     r"\bbedroom\s+for\s+rent\b",
     r"\bshared\s+(?:room|bedroom)\b",
-    r"\b(?:casa|quarto)\s+partilh\w+\b",
+    # Shared accommodations
+    r"\b(?:casa|quartos?)\s+partilh\w+\b",
     r"\bcozinha\s+partilh\w+\b",
     r"\bwc\s+partilh\w+\b",
     r"\bdespesas\s+inclu\w+\b",
+    # Furniture containing "quarto" - often listed on OLX
+    r"\bmobília\s+de\s+quarto\b",
+    r"\bmobilia\s+de\s+quarto\b",
 ]
 
 AUCTION_PATTERNS = [
@@ -243,6 +262,12 @@ def is_empty_land(prop: Property) -> bool:
     return _text_matches_patterns(text, LAND_PATTERNS)
 
 
+def is_non_residential(prop: Property) -> bool:
+    """Check if property is non-residential (garage, office, shop, etc.)."""
+    text = _get_searchable_text(prop)
+    return _text_matches_patterns(text, NON_RESIDENTIAL_PATTERNS)
+
+
 def is_auction(prop: Property) -> bool:
     """Check if property is auction/judicial sale."""
     text = _get_searchable_text(prop)
@@ -342,11 +367,15 @@ class PropertyFilter:
         Returns:
             (passes, reason) - passes is True if OK, reason explains rejection
         """
-        # 0. Price must be valid
         if prop.price is None or prop.price <= 100:
             return False, "Invalid price (<= 100)"
 
-        # 1. Minimum bedrooms (T2+)
+        if prop.listing_type == ListingType.RENT and prop.price > self.criteria.max_price_rent:
+            return False, f"Price €{prop.price:.0f} > max rent €{self.criteria.max_price_rent}"
+        
+        if prop.listing_type == ListingType.BUY and prop.price > self.criteria.max_price_buy:
+            return False, f"Price €{prop.price:.0f} > max buy €{self.criteria.max_price_buy}"
+
         if prop.bedrooms is not None and prop.bedrooms < self.criteria.min_bedrooms:
             return False, f"T{prop.bedrooms} < T{self.criteria.min_bedrooms} required"
         
@@ -362,11 +391,16 @@ class PropertyFilter:
             if is_empty_land(prop):
                 return False, "Empty land/plot"
         
+        # 4. Exclude non-residential (garages, offices, shops)
+        if self.criteria.exclude_non_residential:
+            if is_non_residential(prop):
+                return False, "Non-residential (garage/office/shop)"
+
         if self.criteria.exclude_bad_condition:
             if is_bad_condition(prop):
                 return False, "Bad condition (ruins/reconstruction/old stone house)"
 
-        if self.criteria.exclude_room_only_rentals and prop.listing_type == ListingType.RENT:
+        if self.criteria.exclude_room_only_rentals:
             if is_room_only_rental(prop):
                 return False, "Room-only rental"
 

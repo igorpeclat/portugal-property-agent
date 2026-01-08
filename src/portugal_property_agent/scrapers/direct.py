@@ -97,8 +97,8 @@ class DirectScraper(ABC):
             logger.info(f"Direct scraper found {len(properties)} properties from {self.source_name}")
             return properties
 
-        except Exception as e:
-            logger.error(f"Direct scraper error for {self.source_name}: {e}")
+        except Exception:
+            logger.exception(f"Direct scraper error for {self.source_name}")
             raise
         finally:
             await self._close_browser()

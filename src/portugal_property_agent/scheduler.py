@@ -84,8 +84,8 @@ class PropertyScheduler:
                 f"{len(report.new_listings)} new, "
                 f"{len(report.top_opportunities)} opportunities"
             )
-        except Exception as e:
-            logger.error(f"Scheduled scan failed: {e}")
+        except Exception:
+            logger.exception("Scheduled scan failed")
 
     async def _run_daily_report_job(self) -> None:
         """Run daily report job."""
@@ -93,8 +93,8 @@ class PropertyScheduler:
         try:
             await self.agent.send_daily_report()
             logger.info("Daily report sent")
-        except Exception as e:
-            logger.error(f"Daily report failed: {e}")
+        except Exception:
+            logger.exception("Daily report failed")
 
     async def run_forever(self) -> None:
         """Run scheduler forever."""

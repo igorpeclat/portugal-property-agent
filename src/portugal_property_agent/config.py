@@ -40,7 +40,7 @@ class Settings(BaseSettings):
         description="From address for emails",
     )
     email_recipients: str = Field(
-        default="igor.peclat@gmail.com,vapeclat@gmail.com",
+        default="igor.peclat@gmail.com,vapeclat@gmail.com,igorptarasiuk@gmail.com",
         description="Comma-separated list of email recipients",
     )
 
@@ -48,6 +48,16 @@ class Settings(BaseSettings):
     database_path: Path = Field(
         default=Path("./data/properties.db"),
         description="Path to SQLite database",
+    )
+
+    # MongoDB Configuration (for multi-tenant production)
+    mongodb_uri: str = Field(
+        default="",
+        description="MongoDB connection URI (e.g., mongodb+srv://...@cluster.mongodb.net/)",
+    )
+    mongodb_database: str = Field(
+        default="portugal_property_agent",
+        description="MongoDB database name",
     )
 
     # Scheduler Configuration
@@ -64,7 +74,7 @@ class Settings(BaseSettings):
     min_bedrooms: int = Field(default=2, description="Minimum number of bedrooms")
     max_bedrooms: int = Field(default=5, description="Maximum number of bedrooms")
     min_price: int = Field(default=0, description="Minimum price (EUR)")
-    max_price_rent: int = Field(default=800, description="Maximum rent price (EUR/month)")
+    max_price_rent: int = Field(default=1000, description="Maximum rent price (EUR/month)")
     max_price_buy: int = Field(default=300000, description="Maximum buy price (EUR)")
     min_area_m2: int = Field(default=70, description="Minimum area in m²")
 
@@ -341,6 +351,56 @@ TARGET_LOCATIONS = {
     # ===========================================
     # LISBON SURROUNDINGS (Not city center)
     # ===========================================
+    "loures": {
+        "name": "Loures",
+        "district": "Lisboa",
+        "region": "lisbon-area",
+        "avg_price_m2_buy": 2500,
+        "avg_rent_t3": 900,
+        "safety_score": 4,
+        "family_score": 4,
+        "description": "Greater Lisbon, good transport, affordable vs city center",
+    },
+    "torres-vedras": {
+        "name": "Torres Vedras",
+        "district": "Lisboa",
+        "region": "lisbon-area",
+        "avg_price_m2_buy": 1800,
+        "avg_rent_t3": 650,
+        "safety_score": 5,
+        "family_score": 5,
+        "description": "1h from Lisbon, wine region, beaches, very affordable",
+    },
+    "mafra": {
+        "name": "Mafra",
+        "district": "Lisboa",
+        "region": "lisbon-area",
+        "avg_price_m2_buy": 2000,
+        "avg_rent_t3": 700,
+        "safety_score": 5,
+        "family_score": 5,
+        "description": "Near Ericeira beaches, historic palace, 45min to Lisbon",
+    },
+    "alenquer": {
+        "name": "Alenquer",
+        "district": "Lisboa",
+        "region": "lisbon-area",
+        "avg_price_m2_buy": 1500,
+        "avg_rent_t3": 550,
+        "safety_score": 5,
+        "family_score": 4,
+        "description": "Wine region, very affordable, 45min to Lisbon",
+    },
+    "sobral-de-monte-agraco": {
+        "name": "Sobral de Monte Agraço",
+        "district": "Lisboa",
+        "region": "lisbon-area",
+        "avg_price_m2_buy": 1400,
+        "avg_rent_t3": 500,
+        "safety_score": 5,
+        "family_score": 4,
+        "description": "Rural, very affordable, 50min to Lisbon",
+    },
     "palmela": {
         "name": "Palmela",
         "district": "Setúbal",

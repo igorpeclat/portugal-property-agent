@@ -324,8 +324,8 @@ class ResendEmailNotifier:
             logger.info(f"Email sent via Resend: {response}")
             return True
             
-        except Exception as e:
-            logger.error(f"Failed to send email via Resend: {e}")
+        except Exception:
+            logger.exception("Failed to send email via Resend")
             raise
 
     def _property_to_dict(self, prop: Property) -> dict:

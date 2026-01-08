@@ -3,7 +3,6 @@
 import asyncio
 import logging
 from datetime import datetime, timedelta
-from typing import Optional
 
 from portugal_property_agent.config import TARGET_LOCATIONS, Settings, get_settings
 from portugal_property_agent.models import (
@@ -15,13 +14,16 @@ from portugal_property_agent.models import (
 )
 from portugal_property_agent.notifications import EmailNotifier, TelegramNotifier
 from portugal_property_agent.scrapers import (
-    IdealistaScraper,
-    IdealistaDirectScraper,
-    CasaSapoScraper,
     PLAYWRIGHT_AVAILABLE,
+    CasaSapoScraper,
+    Century21Scraper,
+    IdealistaScraper,
+    ImovirtualDirectScraper,
+    OlxDirectScraper,
+    RemaxScraper,
 )
 from portugal_property_agent.storage import Database
-from portugal_property_agent.utils import OpportunityScorer, LLMOpportunityScorer
+from portugal_property_agent.utils import LLMOpportunityScorer, OpportunityScorer
 from portugal_property_agent.utils.filters import PropertyFilter
 
 logger = logging.getLogger(__name__)
@@ -30,13 +32,13 @@ logger = logging.getLogger(__name__)
 class PropertyAgent:
     """
     Main orchestrator for the Portugal Property Monitoring Agent.
-    
+
     Coordinates:
     - Scraping from multiple sources (Idealista, Casa Sapo)
     - Scoring properties for opportunities
     - Storing in database with price tracking
     - Sending notifications via Telegram and Email
-    
+
     Supports two scraping modes:
     - "apify": Uses Apify actors (requires APIFY_TOKEN, costs ~$0.30/1000 results)
     - "direct": Uses Playwright for free scraping (requires playwright install chromium)
@@ -49,7 +51,7 @@ class PropertyAgent:
     ) -> None:
         """
         Initialize the property agent.
-        
+
         Args:
             settings: Application settings
             scrape_mode: "apify", "direct", or "auto" (uses apify if token set, else direct)
@@ -97,12 +99,12 @@ class PropertyAgent:
     ) -> OpportunityReport:
         """
         Run a full scan of property listings.
-        
+
         Args:
             listing_type: Filter by rent/buy, or None for both
             locations: List of location keys to search, or None for all
             send_notifications: Whether to send alerts for new opportunities
-            
+
         Returns:
             OpportunityReport with scan results
         """
@@ -113,7 +115,9 @@ class PropertyAgent:
             locations = list(TARGET_LOCATIONS.keys())
 
         report = OpportunityReport()
+        report.locations_searched = locations
         all_properties: list[Property] = []
+        all_providers: set[str] = set()
 
         # Scan for rentals
         if listing_type is None or listing_type == ListingType.RENT:
@@ -126,8 +130,9 @@ class PropertyAgent:
                 max_price=self.settings.max_price_rent,
                 min_area_m2=self.settings.min_area_m2,
             )
-            properties = await self._scrape_all_sources(criteria)
+            properties, providers = await self._scrape_all_sources(criteria)
             all_properties.extend(properties)
+            all_providers.update(providers)
             report.by_listing_type["rent"] = len(properties)
 
         # Scan for purchases
@@ -141,11 +146,14 @@ class PropertyAgent:
                 max_price=self.settings.max_price_buy,
                 min_area_m2=self.settings.min_area_m2,
             )
-            properties = await self._scrape_all_sources(criteria)
+            properties, providers = await self._scrape_all_sources(criteria)
             all_properties.extend(properties)
+            all_providers.update(providers)
             report.by_listing_type["buy"] = len(properties)
 
         report.total_properties_scanned = len(all_properties)
+        report.providers_used = sorted(all_providers)
+        
         logger.info(f"Scraped {len(all_properties)} total properties")
 
         # Process each property
@@ -209,28 +217,30 @@ class PropertyAgent:
 
         return report
 
-    async def _scrape_all_sources(self, criteria: SearchCriteria) -> list[Property]:
+    async def _scrape_all_sources(self, criteria: SearchCriteria) -> tuple[list[Property], list[str]]:
         """Scrape properties from all configured sources and apply filters."""
         all_properties: list[Property] = []
 
         if self.scrape_mode == "apify":
-            # Use Apify scrapers (paid)
             all_properties.extend(await self._scrape_apify(criteria))
         else:
-            # Use direct Playwright scrapers (free)
             all_properties.extend(await self._scrape_direct(criteria))
 
-        # Apply mandatory filters (removes ruins, bad condition, land plots, etc.)
+        providers_used = sorted(set(
+            prop.source.value.replace("_", " ").title() 
+            for prop in all_properties
+        ))
+
         filtered_properties = self.property_filter.filter_properties(
             all_properties, log_rejections=True
         )
-        
+
         logger.info(
             f"After filtering: {len(all_properties)} -> {len(filtered_properties)} properties "
             f"({len(all_properties) - len(filtered_properties)} rejected)"
         )
 
-        return filtered_properties
+        return filtered_properties, providers_used
 
     async def _scrape_apify(self, criteria: SearchCriteria) -> list[Property]:
         """Scrape using Apify actors (paid)."""
@@ -242,8 +252,8 @@ class PropertyAgent:
             results = await scraper.scrape(criteria)
             properties.extend(results)
             logger.info(f"Idealista (Apify): {len(results)} properties")
-        except Exception as e:
-            logger.error(f"Idealista Apify scrape failed: {e}")
+        except Exception:
+            logger.exception("Idealista Apify scrape failed")
 
         # Scrape OLX via Apify
         try:
@@ -252,8 +262,8 @@ class PropertyAgent:
             results = await scraper.scrape(criteria)
             properties.extend(results)
             logger.info(f"OLX (Apify): {len(results)} properties")
-        except Exception as e:
-            logger.error(f"OLX Apify scrape failed: {e}")
+        except Exception:
+            logger.exception("OLX Apify scrape failed")
 
         return properties
 
@@ -261,20 +271,12 @@ class PropertyAgent:
         """Scrape using direct Playwright scrapers (free)."""
         if not PLAYWRIGHT_AVAILABLE:
             logger.error(
-                "Playwright not installed. Run: pip install playwright && playwright install chromium"
+                "Playwright not installed. "
+                "Run: pip install playwright && playwright install chromium"
             )
             return []
 
         properties: list[Property] = []
-
-        # Idealista disabled - blocked by anti-bot protection
-        # try:
-        #     scraper = IdealistaDirectScraper()
-        #     results = await scraper.scrape(criteria)
-        #     properties.extend(results)
-        #     logger.info(f"Idealista (direct): {len(results)} properties")
-        # except Exception as e:
-        #     logger.error(f"Idealista direct scrape failed: {e}")
 
         # Scrape Casa Sapo
         try:
@@ -282,8 +284,44 @@ class PropertyAgent:
             results = await scraper.scrape(criteria)
             properties.extend(results)
             logger.info(f"Casa Sapo: {len(results)} properties")
-        except Exception as e:
-            logger.error(f"Casa Sapo scrape failed: {e}")
+        except Exception:
+            logger.exception("Casa Sapo scrape failed")
+
+        # Scrape Remax
+        try:
+            scraper = RemaxScraper()
+            results = await scraper.scrape(criteria)
+            properties.extend(results)
+            logger.info(f"Remax: {len(results)} properties")
+        except Exception:
+            logger.exception("Remax scrape failed")
+
+        # Scrape Century21
+        try:
+            scraper = Century21Scraper()
+            results = await scraper.scrape(criteria)
+            properties.extend(results)
+            logger.info(f"Century21: {len(results)} properties")
+        except Exception:
+            logger.exception("Century21 scrape failed")
+
+        # Scrape OLX
+        try:
+            scraper = OlxDirectScraper()
+            results = await scraper.scrape(criteria)
+            properties.extend(results)
+            logger.info(f"OLX: {len(results)} properties")
+        except Exception:
+            logger.exception("OLX scrape failed")
+
+        # Scrape Imovirtual
+        try:
+            scraper = ImovirtualDirectScraper()
+            results = await scraper.scrape(criteria)
+            properties.extend(results)
+            logger.info(f"Imovirtual: {len(results)} properties")
+        except Exception:
+            logger.exception("Imovirtual scrape failed")
 
         return properties
 
@@ -294,21 +332,21 @@ class PropertyAgent:
         for prop in hot_deals[:5]:  # Limit to top 5 hot deals
             try:
                 await self.telegram.send_property_alert(prop, "hot_deal")
-            except Exception as e:
-                logger.error(f"Failed to send Telegram alert: {e}")
+            except Exception:
+                logger.exception("Failed to send Telegram alert")
 
         # Send Telegram alerts for price drops
         for prop in report.price_drops[:3]:  # Limit to top 3 drops
             try:
                 await self.telegram.send_property_alert(prop, "price_drop")
-            except Exception as e:
-                logger.error(f"Failed to send Telegram price drop alert: {e}")
+            except Exception:
+                logger.exception("Failed to send Telegram price drop alert")
 
-        # Send email daily report
+        # Send email report with current scan results (not full database)
         try:
             await self.email.send_daily_report(report)
-        except Exception as e:
-            logger.error(f"Failed to send email report: {e}")
+        except Exception:
+            logger.exception("Failed to send email report")
 
     async def send_daily_report(self) -> None:
         """Generate and send daily summary report."""
@@ -332,13 +370,13 @@ class PropertyAgent:
         # Send via both channels
         try:
             await self.telegram.send_daily_report(report)
-        except Exception as e:
-            logger.error(f"Failed to send Telegram report: {e}")
+        except Exception:
+            logger.exception("Failed to send Telegram report")
 
         try:
             await self.email.send_daily_report(report)
-        except Exception as e:
-            logger.error(f"Failed to send email report: {e}")
+        except Exception:
+            logger.exception("Failed to send email report")
 
         logger.info("Daily report sent")
 
@@ -360,7 +398,7 @@ async def main() -> None:
 
     try:
         report = await agent.run_scan()
-        print(f"\n📊 Scan Complete!")
+        print("\n📊 Scan Complete!")
         print(f"   Total scanned: {report.total_properties_scanned}")
         print(f"   New listings: {len(report.new_listings)}")
         print(f"   Price drops: {len(report.price_drops)}")

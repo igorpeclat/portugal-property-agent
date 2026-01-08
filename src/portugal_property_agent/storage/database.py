@@ -103,7 +103,22 @@ class Database:
         # Initialize schema
         await self._connection.executescript(SCHEMA)
         await self._connection.commit()
+
+        await self._ensure_schema_migrations()
         logger.info(f"Connected to database: {self.db_path}")
+
+    async def _ensure_schema_migrations(self) -> None:
+        """Run any pending schema migrations."""
+        # Check if justification column exists, add if missing
+        cursor = await self.conn.execute("PRAGMA table_info(properties)")
+        columns = {row[1] for row in await cursor.fetchall()}
+        
+        if "justification" not in columns:
+            await self.conn.execute(
+                "ALTER TABLE properties ADD COLUMN justification TEXT"
+            )
+            await self.conn.commit()
+            logger.info("Added justification column to properties table")
 
     async def close(self) -> None:
         """Close database connection."""

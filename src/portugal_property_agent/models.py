@@ -22,6 +22,8 @@ class PropertySource(str, Enum):
     CASA_SAPO = "casa_sapo"
     SUPERCASA = "supercasa"
     OLX = "olx"
+    REMAX = "remax"
+    CENTURY21 = "century21"
 
 
 class Property(BaseModel):
@@ -127,3 +129,5 @@ class OpportunityReport(BaseModel):
     top_opportunities: list[Property] = Field(default_factory=list)
     by_location: dict[str, int] = Field(default_factory=dict)
     by_listing_type: dict[str, int] = Field(default_factory=dict)
+    locations_searched: list[str] = Field(default_factory=list)
+    providers_used: list[str] = Field(default_factory=list)

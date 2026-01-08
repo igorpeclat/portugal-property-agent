@@ -96,13 +96,13 @@ class IdealistaDirectScraper(DirectScraper):
                         if prop:
                             properties.append(prop)
                     except Exception as e:
-                        logger.debug(f"Failed to parse listing: {e}")
+                        logger.debug("Failed to parse listing", exc_info=True)
                         continue
 
                 await self._random_delay(2, 4)
 
-            except Exception as e:
-                logger.error(f"Error scraping {loc_key}: {e}")
+            except Exception:
+                logger.exception(f"Error scraping {loc_key}")
                 continue
 
         return properties
